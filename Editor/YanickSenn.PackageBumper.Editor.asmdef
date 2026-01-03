@@ -1,0 +1,21 @@
+{
+    "name": "YanickSenn.PackageBumper.Editor",
+    "rootNamespace": "YanickSenn.PackageBumper.Editor",
+    "references": [
+        "YanickSenn.PackageBumper"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,14 @@
+{
+    "name": "YanickSenn.PackageBumper",
+    "rootNamespace": "YanickSenn.PackageBumper",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

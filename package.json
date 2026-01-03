@@ -1,0 +1,16 @@
+{
+  "name": "com.yanicksenn.packagebumper",
+  "version": "1.0.1",
+  "displayName": "Package Bumper",
+  "description": "This package allows easily bumping embedded unity packages.",
+  "unity": "6000.0",
+  "unityRelease": "51f1",
+  "author": {
+    "name": "Yanick Senn",
+    "email": "info@yanicksenn.com",
+    "url": "https://www.yanicksenn.com"
+  },
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "0.0.1-security"
+  }
+}
