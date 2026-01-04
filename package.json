@@ -1,6 +1,6 @@
 {
   "name": "com.yanicksenn.packagebumper",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "Package Bumper",
   "description": "This package allows easily bumping embedded unity packages.",
   "unity": "6000.0",
