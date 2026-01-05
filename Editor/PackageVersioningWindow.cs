@@ -71,29 +71,6 @@ namespace YanickSenn.PackageBumper.Editor
             if (GUILayout.Button("Update Dependencies")) {
                 UpdateDependencies(_selectedPackagePath);
             }
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Bulk Actions", EditorStyles.boldLabel);
-
-            if (GUILayout.Button("Bump Patch & Release All")) {
-                if (EditorUtility.DisplayDialog("Confirm Bulk Action", 
-                    "Are you sure you want to bump the patch version and release ALL packages?", 
-                    "Yes, Bump & Release All", 
-                    "Cancel"))
-                {
-                    BumpPatchAndReleaseAll();
-                }
-            }
-
-            if (GUILayout.Button("Update Deps, Bump Patch & Release All")) {
-                if (EditorUtility.DisplayDialog("Confirm Bulk Action", 
-                    "Are you sure you want to update dependencies, bump patch version, and release ALL packages?", 
-                    "Yes, Do It All", 
-                    "Cancel"))
-                {
-                    UpdateDepsBumpPatchAndReleaseAll();
-                }
-            }
         }
 
         private void SelectPackage(int index) {
@@ -152,51 +129,6 @@ namespace YanickSenn.PackageBumper.Editor
             File.WriteAllText(packageJsonPath, newPackageJson);
         }
 
-        private void BumpPatchAndReleaseAll() {
-            try {
-                for (int i = 0; i < _packages.Length; i++) {
-                    var packageName = _packages[i];
-                    var packagePath = Path.GetFullPath("Packages/" + packageName);
-                    var currentVersion = GetPackageVersion(packagePath);
-
-                    EditorUtility.DisplayProgressBar($"Processing {packageName}", "Bumping patch version...", (float)i / _packages.Length);
-                    var newVersion = BumpVersion(packagePath, currentVersion, VersionComponent.Patch);
-                    
-                    Release(packagePath, newVersion);
-                }
-            } finally {
-                EditorUtility.ClearProgressBar();
-                // Refresh the current selection if it was one of the modified packages
-                SelectPackage(_selectedPackageIndex); 
-            }
-        }
-
-        private void UpdateDepsBumpPatchAndReleaseAll() {
-            try {
-                for (int i = 0; i < _packages.Length; i++) {
-                    var packageName = _packages[i];
-                    var packagePath = Path.GetFullPath("Packages/" + packageName);
-
-                    EditorUtility.DisplayProgressBar($"Processing {packageName}", "Updating dependencies...", (float)i / _packages.Length);
-                    UpdateDependencies(packagePath);
-
-                    var currentVersion = GetPackageVersion(packagePath);
-                    EditorUtility.DisplayProgressBar($"Processing {packageName}", "Bumping patch version...", (float)i / _packages.Length);
-                    var newVersion = BumpVersion(packagePath, currentVersion, VersionComponent.Patch);
-
-                    Release(packagePath, newVersion);
-                }
-            } finally {
-                EditorUtility.ClearProgressBar();
-                // Refresh the current selection if it was one of the modified packages
-                SelectPackage(_selectedPackageIndex);
-            }
-        }
-
-        private void UpdateDependencies() {
-            UpdateDependencies(_selectedPackagePath);
-        }
-
         private void UpdateDependencies(string packagePath) {
             var packageJsonPath = Path.Combine(packagePath, "package.json");
             if (!File.Exists(packageJsonPath)) return;
@@ -205,7 +137,7 @@ namespace YanickSenn.PackageBumper.Editor
             var packageInfo = JsonConvert.DeserializeObject<PackageJson>(packageJsonText);
 
             if (packageInfo.dependencies == null || packageInfo.dependencies.Count == 0) {
-                Debug.Log($"No dependencies found to update for {Path.GetFileName(packagePath)}.");
+                Debug.Log($"{Path.GetFileName(packagePath)}: No dependencies found to update.");
                 return;
             }
 
@@ -227,11 +159,11 @@ namespace YanickSenn.PackageBumper.Editor
 
                     if (IsNewer(latestVersion, currentVersionStr)) {
                         packageInfo.dependencies[key] = $"{url}#{latestVersion}";
-                        Debug.Log($"Updated {key} from {currentVersionStr} to {latestVersion}");
+                        Debug.Log($"{Path.GetFileName(packagePath)}: Updated {key} from {currentVersionStr} to {latestVersion}");
                         changed = true;
                     }
                 } catch (Exception e) {
-                    Debug.LogWarning($"Failed to check updates for {key}: {e.Message}");
+                    Debug.LogWarning($"{Path.GetFileName(packagePath)}: Failed to check updates for {key}: {e.Message}");
                 }
             }
 
@@ -239,9 +171,9 @@ namespace YanickSenn.PackageBumper.Editor
                 var newPackageJson = JsonConvert.SerializeObject(packageInfo, Formatting.Indented);
                 File.WriteAllText(packageJsonPath, newPackageJson);
                 AssetDatabase.Refresh();
-                Debug.Log($"Dependencies updated successfully for {Path.GetFileName(packagePath)}.");
+                Debug.Log($"{Path.GetFileName(packagePath)}: Dependencies updated successfully.");
             } else {
-                Debug.Log($"All com.yanicksenn dependencies are up to date for {Path.GetFileName(packagePath)}.");
+                Debug.Log($"{Path.GetFileName(packagePath)}: All com.yanicksenn dependencies are up to date.");
             }
         }
 
