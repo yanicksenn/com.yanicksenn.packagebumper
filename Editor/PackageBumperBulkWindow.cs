@@ -137,13 +137,13 @@ namespace YanickSenn.PackageBumper.Editor
 
             var updateDepsButton = new Button(() => {
                 if (EditorUtility.DisplayDialog("Confirm Bulk Action",
-                    "Are you sure you want to update dependencies for SELECTED packages?",
-                    "Yes, Update Selected",
+                    "Are you sure you want to update dependencies for ALL packages?",
+                    "Yes, Update All",
                     "Cancel"))
                 {
-                    UpdateSelectedDependencies();
+                    UpdateAllDependencies();
                 }
-            }) { text = "Update Dependencies (Selected)" };
+            }) { text = "Update Dependencies (All)" };
             buttonsContainer.Add(updateDepsButton);
 
             var bumpPatchButton = new Button(() => {
@@ -171,9 +171,18 @@ namespace YanickSenn.PackageBumper.Editor
             bottomPane.Add(buttonsContainer);
         }
 
+        [UnityEditor.Callbacks.DidReloadScripts]
+        private static void OnScriptsReloaded()
+        {
+            if (HasOpenInstances<PackageBumperBulkWindow>())
+            {
+                GetWindow<PackageBumperBulkWindow>().RefreshPackages();
+            }
+        }
+
         private void RefreshPackages()
         {
-            _packages.Clear();
+            var newPackages = new List<PackageSelection>();
             if (Directory.Exists("Packages"))
             {
                 var packageDirectories = Directory.GetDirectories("Packages/", "com.*");
@@ -185,7 +194,7 @@ namespace YanickSenn.PackageBumper.Editor
                     var gitStatus = RunGitCommandWithOutput("status --porcelain .", packagePath);
                     var hasChanges = !string.IsNullOrWhiteSpace(gitStatus);
 
-                    _packages.Add(new PackageSelection
+                    newPackages.Add(new PackageSelection
                     {
                         Name = packageName,
                         Path = packagePath,
@@ -196,19 +205,22 @@ namespace YanickSenn.PackageBumper.Editor
                 }
             }
 
-            _packages = _packages.OrderBy(p => p.Name).ToList();
+            newPackages = newPackages.OrderBy(p => p.Name).ToList();
+            
+            _packages.Clear();
+            _packages.AddRange(newPackages);
+            
             _listView?.RefreshItems();
         }
 
-        private void UpdateSelectedDependencies()
+        private void UpdateAllDependencies()
         {
-            var selectedPackages = _packages.Where(p => p.IsSelected).ToList();
             try
             {
-                for (int i = 0; i < selectedPackages.Count; i++)
+                for (int i = 0; i < _packages.Count; i++)
                 {
-                    var package = selectedPackages[i];
-                    EditorUtility.DisplayProgressBar($"Processing {package.Name}", "Updating dependencies...", (float)i / selectedPackages.Count);
+                    var package = _packages[i];
+                    EditorUtility.DisplayProgressBar($"Processing {package.Name}", "Updating dependencies...", (float)i / _packages.Count);
                     UpdateDependencies(package.Path);
                 }
             }
